@@ -133,14 +133,14 @@ button:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
 </section>
 <div id="errs" aria-hidden="true"></div>
 <section class="scene" id="s-labyrinthe" data-bg="#ffe3c9">
-<div class="win" style="--tb:var(--pink);"><div class="tb"><span>labyrinthe.exe</span><i></i><i></i><button class="x" aria-label="Fermer"></button></div><div class="body"><h2>Trouve la sortie</h2><p>Trace ton chemin au doigt depuis le cœur. Trois sorties, choisis bien.</p><canvas id="maze" aria-label="Labyrinthe"></canvas><p id="l-msg" aria-live="polite"></p><button class="go" id="l-go" hidden></button></div></div>
+<div class="win" style="--tb:var(--pink);"><div class="tb"><span>labyrinthe.exe</span><i></i><i></i><button class="x" aria-label="Fermer"></button></div><div class="body"><h2>Trouve la sortie</h2><p>Trace ton chemin au doigt depuis le cœur. Trois sorties, choisis bien.</p><canvas id="maze" aria-label="Labyrinthe"></canvas></div></div>
 </section>
 <section class="scene mid" id="s-final" data-bg="#ffc2e2">
 <div class="win" style="--tb:var(--pink);"><svg class="st" style="width:62px;right:22px;top:-46px;transform:rotate(10deg)" viewBox="0 0 60 60" aria-hidden="true"><use href="#fly"/></svg><svg class="st" style="width:34px;right:-8px;bottom:-14px" viewBox="0 0 60 60" aria-hidden="true"><use href="#spark"/></svg><div class="tb"><span>destination.exe</span><i></i><i></i><button class="x" aria-label="Fermer"></button></div><div class="body"><div id="f-load" style="display:grid;gap:16px"><h2>Chargement de ta destination</h2><div class="bar"><i id="f-bar"></i></div><p class="msg" id="f-msg" aria-live="polite"></p></div><div id="f-card" hidden style="display:grid;gap:16px"><h2 id="f-title"></h2><div class="scratch"><div id="word"><b>A</b><b>M</b><b>O</b><b>R</b></div><canvas id="scr" aria-label="Zone à gratter"></canvas></div><p id="f-dates" hidden></p><p id="f-end" class="msg" aria-live="polite"></p><button class="go" id="f-again" hidden>Tout recommencer</button></div></div></div>
 </section>
 </main>
 <div id="task"><b>nina</b><div id="hearts" role="img" aria-label="Progression"></div><span id="clock"></span></div>
-<div id="pop" hidden><div class="win" role="alertdialog" aria-labelledby="pop-t"><div class="tb"><span>erreur.exe</span></div><div class="body"><p id="pop-t"></p><button class="go" id="pop-ok">D'accord</button></div></div></div>
+<div id="pop" hidden><div class="win" role="alertdialog" aria-labelledby="pop-t"><div class="tb"><span id="pop-n"></span></div><div class="body"><p id="pop-t"></p><button class="go" id="pop-ok">D'accord</button></div></div></div>
 
 <script>
 const $=id=>document.getElementById(id), wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -153,8 +153,8 @@ function progress(name){const n={accueil:0,matcha:0,quiz:1,vol:2,arrivee:3,labyr
   $('hearts').innerHTML=[0,1,2,3].map(i=>`<svg viewBox="0 0 60 60" class="${i<n?'full':''}"><path d="M30 54C10 38 4 29 4 19 4 10 11 5 18 5c5 0 10 3 12 8 2-5 7-8 12-8 7 0 14 5 14 14 0 10-6 19-26 35z" stroke="#43173a" stroke-width="5"/></svg>`).join('')}
 const tick=()=>$('clock').textContent=new Date().toLocaleTimeString('fr-CH',{hour:'2-digit',minute:'2-digit'});tick();setInterval(tick,10000);
 /* la croix ne ferme rien */
-let closes=0;document.querySelectorAll('.x').forEach(b=>b.onclick=()=>{$('pop-t').textContent=['Impossible de fermer cette fenêtre. '+CONFIG.copain+' a tout prévu.','Toujours pas.','Nina. Joue.'.replace('Nina',CONFIG.prenom||'Allez')][Math.min(closes++,2)];$('pop').hidden=false;$('pop-ok').focus()});
-$('pop-ok').onclick=()=>$('pop').hidden=true;
+let closes=0;document.querySelectorAll('.x').forEach(b=>b.onclick=()=>popup('erreur.exe',['Impossible de fermer cette fenêtre. '+CONFIG.copain+' a tout prévu.','Toujours pas.','Nina. Joue.'.replace('Nina',CONFIG.prenom||'Allez')][Math.min(closes++,2)],'D\'accord'));
+function popup(name,text,btn,then){$('pop-n').textContent=name;$('pop-t').textContent=text;$('pop-ok').textContent=btn;$('pop-ok').onclick=()=>{$('pop').hidden=true;then&&then()};$('pop').hidden=false;$('pop-ok').focus({preventScroll:true})}
 if(CONFIG.photo){const i=new Image();i.src=CONFIG.photo;i.alt='Nous deux';i.onload=()=>$('hero').replaceChildren(i)}
 function show(name){
   scene=name;
@@ -213,14 +213,14 @@ const K=CONFIG.copain;
 const QUIZ=[
  {q:'Où a eu lieu notre premier rendez-vous ?',o:[['À la fête du vin','Non, par contre j\'ai encore mal au ventre...'],['À Berne, au musée Einstein','Super musée interactif... D\'ailleurs, c\'est quoi ton bodycount ?',1],['Au Maracana','Non, tu es hautaine, arrogante et malveillante...']]},
  {q:'Qui a craqué en premier ?',o:[[K,'Tu ne le reconnaîtras donc jamais ?'],['Moi','AHHHH donc on est enfin tous les deux d\'accord !!!!',1]]},
- {q:'Quand tu dis que tu n\'as rien à te mettre, c\'est :',o:[['Vrai','C\'est trop vrai. Ton copain devrait trop te payer tous tes paniers Zalando !',1],['Faux','Tu te trahis toi-même, là. Réessaie.']]},
+ {q:'Quand tu dis que tu n\'as rien à te mettre, c\'est :',o:[['Vrai','C\'est trop vrai. Ton copain devrait trop te payer tous tes paniers Zalando !',1],['Faux','Mais non, une belle femme comme toi n\'a jamais assez d\'habits !']]},
  {q:'Qui a toujours raison ?',flee:1,o:[[K,'Exact. Merci pour ton honnêteté spontanée.',1],['Moi','']]},
  {q:'Et d\'après toi, on part où ?',o:[['Barcelone','Intéressant…',1],['Barcelone','Intéressant…',1],['Barcelone, évidemment','Intéressant…',1],['Moutier','Audacieux. Mais non.']]}
 ];
 starters.quiz=()=>{let n=0;ask();
   function ask(){const q=QUIZ[n];$('q-num').textContent=`Question ${n+1} sur ${QUIZ.length}`;$('q-text').textContent=q.q;$('q-msg').textContent='';$('q-go').hidden=true;$('opts').innerHTML='';$('opts').style.paddingBottom=q.flee?'84px':'';let over=false,runs=0;
     q.o.forEach(([label,rep,ok])=>{const b=document.createElement('button');b.className='opt';b.textContent=label;$('opts').append(b);
-      const win=()=>{over=true;b.classList.add('ok');b.style.transform='';$('q-msg').textContent=rep;$('q-go').hidden=false;buzz(30)};
+      const win=()=>{over=true;b.classList.add('ok');b.style.transform='';$('q-msg').textContent=rep;$('q-go').hidden=false;$('q-go').scrollIntoView({behavior:'smooth',block:'end'});buzz(30)};
       if(q.flee&&!ok){
         b.style.width='45%';b.style.zIndex=2;
         const run=e=>{e.preventDefault();if(over)return;runs++;
@@ -291,14 +291,15 @@ starters.labyrinthe=()=>{
     const[a,b]=P(cur);x.save();x.translate(a,b);x.scale(s/24,s/24);const H=new Path2D('M0 9C-7 3-9 0-9-3c0-6 7-7 9-2 2-5 9-4 9 2 0 3-2 6-9 12z');x.fillStyle='#f0439f';x.lineWidth=3;x.lineJoin='round';x.stroke(H);x.fill(H);x.restore()}
   function step(to){const k=path.indexOf(to);if(k>=0)path.length=k+1;else path.push(to);cur=to;
     if(exits[to]&&exits[to]!==first){lock=true;buzz(50);
-      if(!first){first=exits[to];$('l-msg').textContent=`Sortie ${first}. Bien joué. Mais est-ce que c'était la bonne ? Essaies-en une autre, pour voir.`;$('l-go').textContent='Essayer une autre sortie';$('l-go').onclick=()=>{old=path;path=[start];cur=start;lock=false;$('l-go').hidden=true;$('l-msg').textContent='';draw();scrollTo(0,0)}}
-      else{$('l-msg').textContent=`Sortie ${exits[to]}… et c'est exactement le même endroit que la ${first}. Bizarre. On dirait que tous les chemins mènent ici.`;$('l-go').textContent='Ici, c\'est où ?';$('l-go').onclick=()=>show('final')}
-      $('l-go').hidden=false;$('l-go').scrollIntoView({behavior:'smooth',block:'end'})}}
+      const here=exits[to],again=!!first,was=first;first=first||here;
+      setTimeout(()=>{if(scene!=='labyrinthe')return;
+        if(!again)popup('sortie_'+here.toLowerCase()+'.exe',`Sortie ${here}. Bien joué ! Mais est-ce que c'était la bonne ? Essaies-en une autre, pour voir.`,'Essayer une autre sortie',()=>{old=path;path=[start];cur=start;lock=false;down=false;draw()});
+        else popup('sortie_'+here.toLowerCase()+'.exe',`Sortie ${here}… et c'est exactement le même endroit que la ${was}. Bizarre. On dirait que tous les chemins mènent ici.`,'Ici, c\'est où ?',()=>show('final'))},450)}}
   const route=to=>{const q=[[cur]],v=new Set([cur]);while(q.length){const p=q.shift(),l=p[p.length-1];if(l===to)return p.slice(1);if(p.length>4)continue;for(const k of open[l])if(!v.has(k)){v.add(k);q.push([...p,k])}}return[]};
   let down=false;
   const mv=e=>{if(!down||lock)return;const r=c.getBoundingClientRect(),a=Math.floor((e.clientX-r.left)/s),b=Math.floor((e.clientY-r.top)/s);if(a<0||b<0||a>=C||b>=R)return;const to=b*C+a;if(to!==cur){for(const k of route(to)){step(k);if(lock)break}draw()}};
   c.onpointerdown=e=>{down=true;try{c.setPointerCapture(e.pointerId)}catch{}mv(e)};c.onpointermove=mv;c.onpointerup=c.onpointercancel=()=>{down=false};
-  $('l-go').hidden=true;$('l-msg').textContent='';draw();document.fonts&&document.fonts.ready.then(()=>scene==='labyrinthe'&&draw());
+  draw();document.fonts&&document.fonts.ready.then(()=>scene==='labyrinthe'&&draw());
   window.__maze={open,start,P,C};
 };
 
