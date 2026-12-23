@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#ffd3ea">
+<title>Un truc pour toi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=DM+Mono:wght@500&display=swap" rel="stylesheet">
+<script>
+/* ============ À PERSONNALISER ============ */
+const CONFIG = {
+  accueil: "Coucou bb <33",
+  prenom: "Nina",
+  photo: "",             // ex. "nous.jpg" : votre photo sur l'accueil (vide = dessin)
+  copain: "Kyrian",
+  dates: "",             // ex. "Du 12 au 15 février 2027" (vide = ligne masquée)
+  message: "Prépare ta valise. Et oui, on t'achètera des habits là-bas.",
+  indice1: "Là-bas, il y a des scooters. Beaucoup de scooters.",
+  indice2: "On va manger trop, et beaucoup trop tard."
+};
+/* Pour tester une étape : ajoute ?etape=matcha, quiz, vol, labyrinthe ou final à l'adresse */
+</script>
+<style>
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+:root{--ink:#43173a;--pink:#ff9bd2;--hot:#f0439f;--lilac:#cdb5f7;--butter:#fff0a3;--lime:#c4e58a;--paper:#fffafd;--bg:#ffd3ea}
+html,body{height:100%;overscroll-behavior:none}
+body{font-family:"DM Mono",ui-monospace,Menlo,monospace;font-weight:500;font-size:16px;line-height:1.5;color:var(--ink);background:var(--bg) linear-gradient(#ffffff70 1px,transparent 1px) 0 0/22px 22px;background-image:linear-gradient(#ffffff80 1px,transparent 1px),linear-gradient(90deg,#ffffff80 1px,transparent 1px);background-size:22px 22px;user-select:none;-webkit-user-select:none;overflow-x:hidden}
+.scene{display:none;min-height:100dvh;max-width:460px;margin:auto;padding:calc(18px + env(safe-area-inset-top)) 16px calc(68px + env(safe-area-inset-bottom));flex-direction:column;gap:18px}
+.scene.on{display:flex}
+.scene.on>.win{animation:pop .28s ease-out}
+@keyframes pop{from{opacity:0;transform:scale(.9)}}
+.mid{justify-content:center}
+h1,h2{font-family:"Bagel Fat One","Arial Rounded MT Bold",system-ui,sans-serif;font-weight:400;line-height:1.06;text-wrap:balance}
+h2{font-size:clamp(28px,8.4vw,36px)}
+.bubble{font-size:clamp(46px,14.5vw,62px);color:var(--pink);-webkit-text-stroke:9px var(--ink);paint-order:stroke fill;stroke-linejoin:round;filter:drop-shadow(0 5px 0 var(--hot));padding:4px}
+.win{background:var(--paper);border:2px solid var(--ink);box-shadow:5px 5px 0 var(--ink);position:relative;display:flex;flex-direction:column}
+.tb{display:flex;align-items:center;gap:6px;padding:0 6px 0 12px;height:40px;border-bottom:2px solid var(--ink);background:var(--tb,var(--pink));flex:none}
+.tb span{flex:1}
+.tb i,.tb button{width:22px;height:22px;border:2px solid var(--ink);background:var(--paper);display:grid;place-items:center;padding:0;position:relative}
+.tb i::after{content:"";width:9px;height:2px;background:var(--ink);margin-top:7px}
+.tb i+i::after{height:9px;background:none;border:2px solid var(--ink);margin:0}
+.tb button::before{content:"";position:absolute;inset:-11px -8px}
+.tb button::after{content:"";width:12px;height:12px;background:linear-gradient(45deg,transparent 43%,var(--ink) 43% 57%,transparent 57%),linear-gradient(-45deg,transparent 43%,var(--ink) 43% 57%,transparent 57%)}
+.body{padding:18px 16px 20px;display:flex;flex-direction:column;gap:14px;flex:1}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+.go{background:var(--pink);border:2px solid var(--ink);box-shadow:inset -3px -3px 0 var(--hot),inset 3px 3px 0 #ffd9ee;padding:15px 18px;font-size:17px;width:100%}
+.go{scroll-margin-bottom:84px}
+.go:active{box-shadow:inset 3px 3px 0 var(--hot)}
+.msg{min-height:3em}
+[hidden]{display:none!important}
+.st{position:absolute;pointer-events:none;overflow:visible;z-index:3}
+.hero{position:relative;height:148px;border:2px solid var(--ink);background:linear-gradient(120deg,#ffc4e4,#e3d0ff 45%,#fff0a3 75%,#ffc4e4);overflow:hidden}
+.hero img{width:100%;height:100%;object-fit:cover;display:block}
+/* matcha */
+#bowl{touch-action:none;width:min(100%,38dvh);aspect-ratio:1;margin:auto;position:relative}
+#bowl svg{width:100%;height:100%;display:block;overflow:visible}
+.gauge{height:20px;border:2px solid var(--ink);background:linear-gradient(90deg,#ffe066 0 25%,var(--lime) 25% 75%,var(--hot) 75%);position:relative}
+.gauge i{position:absolute;top:-8px;width:10px;height:32px;margin-left:-5px;background:var(--paper);border:2px solid var(--ink)}
+.labels{display:flex;justify-content:space-between;font-size:14px;margin-top:10px}
+/* quiz */
+#opts{display:flex;flex-direction:column;gap:12px;position:relative}
+.opt{background:#fff;border:2px solid var(--ink);box-shadow:3px 3px 0 var(--lilac);padding:14px;text-align:left;transition:transform .18s}
+.opt.no{opacity:.5;text-decoration:line-through}.opt.ok{background:var(--lime);box-shadow:3px 3px 0 var(--ink)}
+/* post-it */
+.note{background:var(--butter);border:2px solid var(--ink);padding:26px 18px 22px;font-family:"Bagel Fat One",system-ui,sans-serif;font-size:25px;line-height:1.2;transform:rotate(-1.5deg);position:relative;margin:10px 4px}
+.note::before{content:"";position:absolute;top:-13px;left:50%;width:84px;height:24px;margin-left:-42px;background:#ff9bd2cc;transform:rotate(2deg)}
+.note small{display:block;font:500 15px "DM Mono",monospace;margin-bottom:8px}
+#sky{touch-action:none;display:block;width:100%;flex:1;min-height:300px;border:2px solid var(--ink)}
+#maze{touch-action:none;display:block;width:100%}
+#errs .win{position:fixed;width:230px;z-index:6;animation:pop .15s ease-out}
+#errs .body{padding:14px}
+#pop{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:#43173a55;padding:28px}
+#pop .win{width:100%;max-width:320px}
+/* final */
+.bar{height:26px;border:2px solid var(--ink);background:#fff;padding:3px}.bar i{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,var(--hot) 0 12px,transparent 12px 15px);transition:width .5s}
+.scratch{position:relative;height:150px;overflow:hidden;border:2px solid var(--ink);background:linear-gradient(120deg,#ffe0f1,#eadcff 50%,#fff0a3)}
+.scratch canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;transition:opacity .5s}
+#word{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:2px}
+#word b{font:400 74px/1 "Bagel Fat One",system-ui,sans-serif;width:66px;text-align:center;color:var(--lilac);-webkit-text-stroke:9px var(--ink);paint-order:stroke fill;transition:transform 1.3s cubic-bezier(.6,0,.2,1),color 1.3s}
+#word.rev b{color:var(--hot)}
+#plane{position:fixed;left:0;top:9%;width:130px;pointer-events:none;transform:translateX(-150px);z-index:8;overflow:visible}
+#plane.fly{animation:fly 3.4s linear}
+@keyframes fly{to{transform:translate(110vw,-30px)}}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
+/* barre des tâches */
+#task{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--lilac);border-top:2px solid var(--ink);padding:6px 10px calc(6px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:10px;font-size:14px}
+#task b{font:400 17px "Bagel Fat One",system-ui,sans-serif;background:var(--pink);border:2px solid var(--ink);padding:3px 12px}
+#hearts{display:flex;gap:4px;flex:1}
+#hearts svg{width:20px;height:20px;fill:#fff}#hearts .full{fill:var(--hot)}
+@media(prefers-reduced-motion:reduce){.win{animation:none!important}#plane{display:none}}
+</style>
+</head>
+<body>
+<canvas id="fx" aria-hidden="true"></canvas>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<g id="heart" stroke="#43173a" stroke-width="3" stroke-linejoin="round"><path d="M30 54C10 38 4 29 4 19 4 10 11 5 18 5c5 0 10 3 12 8 2-5 7-8 12-8 7 0 14 5 14 14 0 10-6 19-26 35z" fill="#f0439f"/><path d="M13 18c0-3 2-5 5-5" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g>
+<g id="star"><path d="M30 3l8 17 19 3-14 13 4 19-17-9-17 9 4-19L3 23l19-3z" fill="#cdb5f7" stroke="#43173a" stroke-width="3" stroke-linejoin="round"/><path d="M24 25l4-8" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g>
+<g id="spark"><path d="M30 4c2 18 8 24 26 26-18 2-24 8-26 26-2-18-8-24-26-26 18-2 24-8 26-26z" fill="#fff0a3" stroke="#43173a" stroke-width="3" stroke-linejoin="round"/></g>
+<g id="fly" stroke="#43173a" stroke-width="3" stroke-linejoin="round"><path d="M30 28C24 8 6 4 4 12s4 20 26 18zM30 28C36 8 54 4 56 12s-4 20-26 18z" fill="#ff9bd2"/><path d="M29 31C14 32 9 42 14 49s15 0 16-16zM31 31c15 1 20 11 15 18s-15 0-16-16z" fill="#fff0a3"/><path d="M30 22v24M30 22l-6-10M30 22l6-10" fill="none" stroke-linecap="round"/><g stroke="none" fill="#fff"><circle cx="13" cy="15" r="3"/><circle cx="47" cy="15" r="3"/></g></g>
+<g id="cd"><circle cx="30" cy="30" r="27" fill="url(#holo)" stroke="#43173a" stroke-width="3"/><circle cx="30" cy="30" r="8" fill="#fffafd" stroke="#43173a" stroke-width="3"/></g>
+<linearGradient id="holo" x2="1" y2="1"><stop stop-color="#ff9bd2"/><stop offset=".3" stop-color="#fff0a3"/><stop offset=".5" stop-color="#fff"/><stop offset=".7" stop-color="#cdb5f7"/><stop offset="1" stop-color="#c4e58a"/></linearGradient>
+<g id="cup" stroke="#43173a" stroke-width="3" stroke-linejoin="round"><path d="M35 14L40 1" stroke-linecap="round"/><path d="M11 16h38l-5 41H16z" fill="#fff"/><path d="M13 28h34l-3 27H16z" fill="#a9d06a"/><path d="M8 11h44v7H8z" fill="#ff9bd2"/></g>
+</defs></svg>
+<svg id="plane" viewBox="0 0 110 50" aria-hidden="true"><path d="M8 24 2 6h9l12 13h28L38 1h11l24 18h22c9 0 13 4 13 7s-4 7-13 7H73L49 50H38l13-17H18z" fill="#ff9bd2" stroke="#43173a" stroke-width="3" stroke-linejoin="round"/></svg>
+
+<main>
+<section class="scene mid" id="s-accueil" data-bg="#ffd3ea">
+<div class="win" style="--tb:var(--pink);"><svg class="st" style="width:58px;right:-8px;top:52px;transform:rotate(14deg)" viewBox="0 0 60 60" aria-hidden="true"><use href="#heart"/></svg><div class="tb"><span>pour_nina.exe</span><i></i><i></i><button class="x" aria-label="Fermer"></button></div><div class="body"><h1 class="bubble" id="hello"></h1><div class="hero" id="hero"><svg class="st" style="width:96px;left:14px;top:26px" viewBox="0 0 60 60" aria-hidden="true"><use href="#cd"/></svg><svg class="st" style="width:104px;left:112px;top:16px;transform:rotate(-10deg)" viewBox="0 0 60 60" aria-hidden="true"><use href="#fly"/></svg><svg class="st" style="width:84px;right:16px;top:40px;transform:rotate(8deg)" viewBox="0 0 60 60" aria-hidden="true"><use href="#cup"/></svg><svg class="st" style="width:24px;left:100px;top:10px" viewBox="0 0 60 60" aria-hidden="true"><use href="#spark"/></svg><svg class="st" style="width:20px;right:92px;bottom:12px" viewBox="0 0 60 60" aria-hidden="true"><use href="#spark"/></svg></div><p>Tu crois savoir où on part. C'est mignon.</p><p>Pour avoir la vraie réponse, il va falloir passer 4 épreuves.</p><button class="go" data-to="matcha">Je suis prête</button></div></div>
+</section>
+<section class="scene" id="s-matcha" data-bg="#dcefb6">
+<div class="win" style="--tb:var(--lime);"><div class="tb"><span>matcha.exe</span><i></i><i></i><button class="x" aria-label="Fermer"></button></div><div class="body"><h2>D'abord, un matcha</h2><p>Fouette en faisant des cercles avec ton doigt dans le bol.</p><div id="bowl"><svg viewBox="0 0 300 300" aria-label="Bol de matcha">
+    <circle cx="150" cy="150" r="144" fill="#ff9bd2" stroke="#43173a" stroke-width="5"/><circle cx="150" cy="150" r="124" fill="#7fae45" stroke="#43173a" stroke-width="5"/>
+    <circle id="foam" cx="150" cy="150" r="0" fill="#dcf0ae"/>
+    <g id="lumps" fill="#3f6622"><circle cx="95" cy="110" r="9"/><circle cx="190" cy="92" r="7"/><circle cx="212" cy="170" r="10"/><circle cx="120" cy="205" r="8"/><circle cx="165" cy="225" r="6"/><circle cx="75" cy="165" r="6"/></g>
+    <g id="whisk" transform="translate(150 150)"><g stroke="#43173a" stroke-width="3"><path d="M0-30V30M-30 0H30M-21-21 21 21M21-21-21 21"/></g><circle r="31" fill="none" stroke="#fff0a3" stroke-width="8"/><circle r="14" fill="#f0439f" stroke="#43173a" stroke-width="3"/></g>
+  </svg></div><div><div class="gauge"><i id="needle"></i></div><div class="labels"><span>Grumeaux</span><span>Parfait</span><span>Ça déborde</span></div></div><p class="msg" id="m-msg" aria-live="polite">Mousse : 0 %</p></div></div>
+</section>
+<section class="scene mid" id="s-indice" data-bg="#e6d9ff">
+<div class="win" style="--tb:var(--lilac);"><svg class="st" style="width:56px;right:-6px;bottom:-22px;transform:rotate(12deg)" viewBox="0 0 60 60" aria-hidden="true"><use href="#star"/></svg><div class="tb"><span>indice.txt</span><i></i><i></i><button class="x" aria-label="Fermer"></button></div><div class="body"><h2 id="i-title"></h2><div class="note"><small id="i-num"></small><span id="i-text"></span></div><button class="go" id="i-go"></button></div></div>
+</section>
+<section class="scene" id="s-quiz" data-bg="#ffc2e2">
+<div class="win" style="--tb:var(--pink);"><div class="tb"><span>quiz_de_couple.exe</span><i></i><i></i><button class="x" aria-label="Fermer"></button></div><div class="body"><p id="q-num"></p><h2 id="q-text"></h2><div id="opts"></div><p class="msg" id="q-msg" aria-live="polite"></p><button class="go" id="q-go" hidden>Continuer</button></div></div>
+</section>
+<section class="scene" id="s-vol" data-bg="#e6d9ff">
+<div class="win" style="--tb:var(--lilac);flex:1"><div class="tb"><span>vol_barcelone.exe</span><i></i><i></i><button class="x" aria-label="Fermer"></button></div><div class="body"><p id="v-msg" class="msg" aria-live="polite">Glisse ton doigt pour piloter. Attrape 10 tapas, évite les nuages.</p><canvas id="sky" aria-label="Jeu de pilotage"></canvas></div></div>
+</section>
+<section class="scene mid" id="s-arrivee" data-bg="#fff0a3">
+<div class="win" style="--tb:var(--pink);"><div class="tb"><span>arrivee.exe</span><i></i><i></i><button class="x" aria-label="Fermer"></button></div><div class="body"><h1 class="bubble" id="a-title" style="font-size:clamp(38px,11.5vw,50px)"></h1><p id="a-text" class="msg"></p><button class="go" id="a-go" data-to="labyrinthe" hidden>Et on fait quoi, maintenant ?</button></div></div>
+</section>
+<div id="errs" aria-hidden="true"></div>
+<section class="scene" id="s-labyrinthe" data-bg="#ffe3c9">
+<div class="win" style="--tb:var(--pink);"><div class="tb"><span>labyrinthe.exe</span><i></i><i></i><button class="x" aria-label="Fermer"></button></div><div class="body"><h2>Trouve la sortie</h2><p>Trace ton chemin au doigt depuis le cœur. Trois sorties, choisis bien.</p><canvas id="maze" aria-label="Labyrinthe"></canvas><p id="l-msg" aria-live="polite"></p><button class="go" id="l-go" hidden></button></div></div>
+</section>
+<section class="scene mid" id="s-final" data-bg="#ffc2e2">
+<div class="win" style="--tb:var(--pink);"><svg class="st" style="width:62px;right:22px;top:-46px;transform:rotate(10deg)" viewBox="0 0 60 60" aria-hidden="true"><use href="#fly"/></svg><svg class="st" style="width:34px;right:-8px;bottom:-14px" viewBox="0 0 60 60" aria-hidden="true"><use href="#spark"/></svg><div class="tb"><span>destination.exe</span><i></i><i></i><button class="x" aria-label="Fermer"></button></div><div class="body"><div id="f-load" style="display:grid;gap:16px"><h2>Chargement de ta destination</h2><div class="bar"><i id="f-bar"></i></div><p class="msg" id="f-msg" aria-live="polite"></p></div><div id="f-card" hidden style="display:grid;gap:16px"><h2 id="f-title"></h2><div class="scratch"><div id="word"><b>A</b><b>M</b><b>O</b><b>R</b></div><canvas id="scr" aria-label="Zone à gratter"></canvas></div><p id="f-dates" hidden></p><p id="f-end" class="msg" aria-live="polite"></p><button class="go" id="f-again" hidden>Tout recommencer</button></div></div></div>
+</section>
+</main>
+<div id="task"><b>nina</b><div id="hearts" role="img" aria-label="Progression"></div><span id="clock"></span></div>
+<div id="pop" hidden><div class="win" role="alertdialog" aria-labelledby="pop-t"><div class="tb"><span>erreur.exe</span></div><div class="body"><p id="pop-t"></p><button class="go" id="pop-ok">D'accord</button></div></div></div>
+
+<script>
+const $=id=>document.getElementById(id), wait=ms=>new Promise(r=>setTimeout(r,ms));
+const store={get(){try{return localStorage.getItem('etape')}catch{return null}},set(v){try{v?localStorage.setItem('etape',v):localStorage.removeItem('etape')}catch{}}};
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch{}};
+let scene='';
+const starters={};
+/* barre des tâches : un cœur par épreuve réussie */
+function progress(name){const n={accueil:0,matcha:0,quiz:1,vol:2,arrivee:3,labyrinthe:3,final:4}[name]??($('i-num').textContent.endsWith('1')?1:2);
+  $('hearts').innerHTML=[0,1,2,3].map(i=>`<svg viewBox="0 0 60 60" class="${i<n?'full':''}"><path d="M30 54C10 38 4 29 4 19 4 10 11 5 18 5c5 0 10 3 12 8 2-5 7-8 12-8 7 0 14 5 14 14 0 10-6 19-26 35z" stroke="#43173a" stroke-width="5"/></svg>`).join('')}
+const tick=()=>$('clock').textContent=new Date().toLocaleTimeString('fr-CH',{hour:'2-digit',minute:'2-digit'});tick();setInterval(tick,10000);
+/* la croix ne ferme rien */
+let closes=0;document.querySelectorAll('.x').forEach(b=>b.onclick=()=>{$('pop-t').textContent=['Impossible de fermer cette fenêtre. '+CONFIG.copain+' a tout prévu.','Toujours pas.','Nina. Joue.'.replace('Nina',CONFIG.prenom||'Allez')][Math.min(closes++,2)];$('pop').hidden=false;$('pop-ok').focus()});
+$('pop-ok').onclick=()=>$('pop').hidden=true;
+if(CONFIG.photo){const i=new Image();i.src=CONFIG.photo;i.alt='Nous deux';i.onload=()=>$('hero').replaceChildren(i)}
+function show(name){
+  scene=name;
+  document.querySelectorAll('.scene').forEach(s=>s.classList.toggle('on',s.id==='s-'+name));
+  const bg=$('s-'+name).dataset.bg;
+  document.documentElement.style.setProperty('--bg',bg);progress(name);$('errs').innerHTML='';document.querySelector('meta[name=theme-color]').content=bg;
+  scrollTo(0,0);
+  if(['matcha','quiz','vol','labyrinthe','final'].includes(name))store.set(name);
+  starters[name]&&starters[name]();
+}
+document.querySelectorAll('[data-to]').forEach(b=>b.onclick=()=>show(b.dataset.to));
+$('hello').textContent=CONFIG.accueil;
+function indice(n,title,text,btn,next){$('i-title').textContent=title;$('i-num').textContent='Indice '+n;$('i-text').textContent=text;$('i-go').textContent=btn;$('i-go').onclick=()=>show(next);store.set(next);show('indice')}
+function fit(c){const r=c.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);c.width=r.width*d;c.height=r.height*d;const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return[x,r.width,r.height]}
+
+/* confettis */
+function confetti(){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const [x,w,h]=fit($('fx')),cols=['#f0439f','#ff9bd2','#cdb5f7','#fff0a3','#c4e58a'],H=new Path2D('M0 9C-7 3-9 0-9-3c0-6 7-7 9-2 2-5 9-4 9 2 0 3-2 6-9 12z');
+  const ps=Array.from({length:110},()=>({x:Math.random()*w,y:-Math.random()*h*.6,v:170+Math.random()*220,s:6+Math.random()*7,a:Math.random()*6,c:cols[Math.random()*5|0]}));
+  let t0=performance.now(),last=t0;
+  (function f(t){const dt=Math.min(.05,Math.max(0,(t-last)/1000));last=t;x.clearRect(0,0,w,h);
+    for(const p of ps){p.y+=p.v*dt;p.a+=4*dt;x.save();x.translate(p.x+Math.sin(p.a)*14,p.y);x.rotate(Math.sin(p.a)*.6);x.scale(p.s/9,p.s/9);x.fillStyle=p.c;x.fill(H);x.restore()}
+    if(t-t0<4500)requestAnimationFrame(f);else x.clearRect(0,0,w,h)})(t0);
+}
+
+/* 1. matcha */
+starters.matcha=()=>{
+  let ang=null,turn=0,speed=0,foam=0,down=false,last=performance.now(),played=0,state='',done=false;
+  const b=$('bowl');
+  const pos=e=>{const r=b.getBoundingClientRect();let x=(e.clientX-r.left)/r.width*300-150,y=(e.clientY-r.top)/r.height*300-150;const d=Math.hypot(x,y);
+    if(d>12){const a=Math.atan2(y,x);if(ang!==null){let k=a-ang;if(k>Math.PI)k-=2*Math.PI;if(k<-Math.PI)k+=2*Math.PI;turn+=Math.abs(k)}ang=a}
+    if(d>92){x*=92/d;y*=92/d}$('whisk').setAttribute('transform',`translate(${x+150} ${y+150}) rotate(${(ang||0)*57})`)};
+  b.onpointerdown=e=>{down=true;ang=null;try{b.setPointerCapture(e.pointerId)}catch{}pos(e)};
+  b.onpointermove=e=>{if(down)pos(e)};b.onpointerup=b.onpointercancel=()=>{down=false};
+  const say={slow:['Grumeaux détectés. Plus vite.','C\'est du matcha, pas une sieste.'],fast:['Ça déborde ! Doucement.','Il y en a sur le plafond.'],good:['Voilà, ce geste de professionnelle.','Continue, ça mousse.']};let line='';
+  (function f(t){
+    if(scene!=='matcha'||done)return;
+    const dt=Math.min(.05,Math.max(.001,(t-last)/1000));last=t;
+    speed+=(turn/dt-speed)*Math.min(1,dt*5);turn=0;
+    const help=played>25?1.5:0,lo=4.5-help,hi=15+help*3;
+    if(down){played+=dt;const s=speed<lo?'slow':speed>hi?'fast':'good';
+      if(s==='good')foam+=dt*13;else foam-=dt*(s==='fast'?7:2);
+      if(s!==state){state=s;line=say[s][Math.random()*2|0]}}
+    foam=Math.max(0,Math.min(100,foam));
+    const p=speed<lo?speed/lo*25:speed<hi?25+(speed-lo)/(hi-lo)*50:Math.min(99,75+(speed-hi)/10*25);
+    $('needle').style.left=Math.max(1,p)+'%';$('foam').setAttribute('r',foam*1.28);$('lumps').style.opacity=1-foam/100;
+    $('m-msg').textContent=`Mousse : ${Math.round(foam)} %. ${line}`;
+    if(foam>=100){done=true;buzz(80);confetti();setTimeout(()=>indice(1,'Matcha validé.',CONFIG.indice1,'Trop facile, la suite','quiz'),1100);return}
+    requestAnimationFrame(f)})(last);
+};
+
+/* 2. quiz */
+const K=CONFIG.copain;
+const QUIZ=[
+ {q:'Où a eu lieu notre premier rendez-vous ?',o:[['À la fête du vin','Non, par contre j\'ai encore mal au ventre...'],['À Berne, au musée Einstein','Super musée interactif... D\'ailleurs, c\'est quoi ton bodycount ?',1],['Au Maracana','Non, tu es hautaine, arrogante et malveillante...']]},
+ {q:'Qui a craqué en premier ?',o:[[K,'Tu ne le reconnaîtras donc jamais ?'],['Moi','Enfin des aveux. C\'est enregistré.',1]]},
+ {q:'Quand tu dis que tu n\'as rien à te mettre, c\'est :',o:[['Vrai','C\'est trop vrai. Ton copain devrait trop te payer tous tes paniers Zalando !',1],['Faux','Tu te trahis toi-même, là. Réessaie.']]},
+ {q:'Qui a toujours raison ?',flee:1,o:[[K,'Exact. Merci pour ton honnêteté spontanée.',1],['Moi','']]},
+ {q:'Et d\'après toi, on part où ?',o:[['Barcelone','Intéressant…',1],['Barcelone','Intéressant…',1],['Barcelone, évidemment','Intéressant…',1],['Moutier','Audacieux. Mais non.']]}
+];
+starters.quiz=()=>{let n=0;ask();
+  function ask(){const q=QUIZ[n];$('q-num').textContent=`Question ${n+1} sur ${QUIZ.length}`;$('q-text').textContent=q.q;$('q-msg').textContent='';$('q-go').hidden=true;$('opts').innerHTML='';$('opts').style.paddingBottom=q.flee?'84px':'';let over=false,runs=0;
+    q.o.forEach(([label,rep,ok])=>{const b=document.createElement('button');b.className='opt';b.textContent=label;$('opts').append(b);
+      const win=()=>{over=true;b.classList.add('ok');b.style.transform='';$('q-msg').textContent=rep;$('q-go').hidden=false;buzz(30)};
+      if(q.flee&&!ok){
+        b.style.width='45%';b.style.zIndex=2;
+        const run=e=>{e.preventDefault();if(over)return;runs++;
+          if(runs>=5){b.textContent=K;b.style.transform='';b.onpointerdown=null;b.onclick=()=>{if(!over){rep='Ton acharnement a été noté. La réponse reste la même.';win()}};$('q-msg').textContent='Bon, on va simplifier les choix.';return}
+          const spots=[[110,10],[60,76],[0,40],[110,70]][runs-1];b.style.transform=`translate(${spots[0]}%,${spots[1]}px)`;
+          $('q-msg').textContent=['Raté.','Presque.','Le bouton n\'est pas d\'accord avec toi.','Tu insistes ?'][runs-1]};
+        b.onpointerdown=run;b.onclick=e=>{if(e.detail===0)run(e)};
+      }else b.onclick=()=>{if(over)return;if(ok)win();else{b.classList.add('no');$('q-msg').textContent=rep}};
+    });
+    $('q-go').onclick=()=>{if(++n<QUIZ.length)ask();else indice(2,'Quiz réussi. Enfin, presque honnêtement.',CONFIG.indice2,'Embarquer','vol')};
+  }};
+
+/* 3. vol */
+/* tapas : olives, tortilla, patatas bravas, pan con jamón, croquetas, gamba */
+const TAPAS=[
+ '<path d="M8 52 52 8" stroke-width="4"/><ellipse cx="19" cy="41" rx="10" ry="9" fill="#a9c04a"/><ellipse cx="31" cy="29" rx="10" ry="9" fill="#a9c04a"/><ellipse cx="43" cy="17" rx="10" ry="9" fill="#a9c04a"/><g fill="#e2453c" stroke="none"><circle cx="16" cy="38" r="3"/><circle cx="28" cy="26" r="3"/><circle cx="40" cy="14" r="3"/></g>',
+ '<path d="M5 26 48 9c7 7 9 16 7 25L5 42z" fill="#e9a93c"/><path d="M5 26v16l50-8c1-4 1-7 0-11z" fill="#ffe48a"/><path d="M17 33l8-2M32 34l9-3M42 27l6-1" stroke="#d79a2f"/>',
+ '<path d="M12 28l3-13 11 2 2 11zM28 27l4-16 12 4-3 13zM22 30l4-10 13 3-1 8z" fill="#ffc94d"/><path d="M16 21c6-8 23-10 27-1 2 5-3 5-5 9-3-5-6-3-8 1-3-5-13-1-14-9z" fill="#e2453c"/><path d="M5 28h50c0 14-9 23-25 23S5 42 5 28z" fill="#c4713b"/>',
+ '<path d="M6 38c0-9 10-14 24-14s24 5 24 14-10 13-24 13S6 47 6 38z" fill="#e9b266"/><path d="M8 31c4-14 13-7 18-14 6-6 12 3 18 0 8-2 12 8 8 16-6 7-12-1-19 5-8 5-13-2-19 2-4 1-7-4-6-9z" fill="#d8455a"/><path d="M15 30c7-6 10-2 16-8M29 33c6-5 11-2 16-8" stroke="#ffd0d0"/>',
+ '<ellipse cx="30" cy="47" rx="26" ry="8" fill="#fff"/><rect x="6" y="28" width="26" height="16" rx="8" fill="#d98a35"/><rect x="29" y="29" width="26" height="16" rx="8" fill="#d98a35"/><rect x="17" y="14" width="27" height="16" rx="8" fill="#e59c45"/><path d="M24 20h2M33 24h2M37 19h1M13 35h2M22 38h2M37 36h2M46 39h2" stroke="#8a4a18"/>',
+ '<path d="M44 14C26 4 8 16 9 33c1 13 13 20 24 17l-2-9c-7 1-12-3-12-10 0-8 10-12 20-7z" fill="#ff8f6b"/><path d="M33 50l12 6-1-9 8-3-11-6-10 3z" fill="#f0634a"/><path d="M12 22l10 5M9 34l11-1M16 46l7-7M26 11l3 10" fill="none"/><path d="M44 14c6-1 10-5 12-10M44 16c5 2 9 1 12-1" fill="none"/><circle cx="38" cy="16" r="2" fill="#43173a"/>'
+].map(p=>{const i=new Image();i.src='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="-2 -2 64 64"><g stroke="#43173a" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">'+p+'</g></svg>');return i});
+starters.vol=()=>{
+  const c=$('sky');let [x,w,h]=fit(c),sky=x.createLinearGradient(0,0,0,h),px=w/2,tx=w/2,got=0,items=[],spawn=0,last=performance.now(),hit=0,over=false,n=0;
+  const mv=e=>{tx=Math.max(26,Math.min(w-26,e.clientX-c.getBoundingClientRect().left))};c.onpointerdown=c.onpointermove=mv;
+  sky.addColorStop(0,'#d9c2ff');sky.addColorStop(.55,'#ffc2e2');sky.addColorStop(1,'#fff0b8');const food=TAPAS;
+  const cloud=(X,Y,s)=>{x.fillStyle='#fff';x.beginPath();x.arc(X-s*.6,Y+4,s*.5,0,7);x.arc(X,Y-3,s*.7,0,7);x.arc(X+s*.6,Y+4,s*.5,0,7);x.strokeStyle='#43173a';x.lineWidth=5;x.stroke();x.fill()};
+  const shape=new Path2D('M0-34c5 0 7 6 7 12v10l25 17v8L7 5v16l9 8v6L0 31l-16 4v-6l9-8V5l-25 8V5l25-17v-10c0-6 2-12 7-12z');
+  (function f(t){if(scene!=='vol'||over)return;
+    const dt=Math.min(.05,Math.max(0,(t-last)/1000));last=t;spawn-=dt;hit=Math.max(0,hit-dt);
+    if(spawn<=0){spawn=.62;n++;const bad=n%5<2;items.push({x:34+Math.random()*(w-68),y:-40,bad,e:food[Math.random()*food.length|0],v:h*(.36+Math.random()*.12)})}
+    px+=(tx-px)*Math.min(1,dt*12);const py=h-64;
+    x.fillStyle=sky;x.fillRect(0,0,w,h);
+    for(const i of items){i.y+=i.v*dt;if(i.bad)cloud(i.x,i.y,28);else{x.drawImage(i.e,i.x-29,i.y-29,58,58)}
+      if(!i.off&&Math.abs(i.x-px)<(i.bad?36:42)&&Math.abs(i.y-py)<36){i.off=1;if(i.bad){hit=.5;got=Math.max(0,got-1);buzz(60);$('v-msg').textContent='Turbulences ! Une tapa est tombée par-dessus bord.'}else{i.gone=1;got++;$('v-msg').textContent=`Tapas à bord : ${got} sur 10`}}}
+    items=items.filter(i=>!i.gone&&i.y<h+50);
+    x.save();x.translate(px+(hit?Math.sin(t/18)*6:0),py);x.rotate((tx-px)/w*.8);x.strokeStyle='#43173a';x.lineWidth=5;x.lineJoin='round';x.stroke(shape);x.fillStyle=hit?'#fff0a3':'#f0439f';x.fill(shape);x.restore();
+    if(got>=10){over=true;show('arrivee');return}
+    requestAnimationFrame(f)})(last);
+};
+starters.arrivee=async()=>{
+  store.set('labyrinthe');$('a-go').hidden=true;$('a-title').textContent='Bienvenue à Barcelone';$('a-text').textContent='Tu avais raison depuis le début. Bravo.';confetti();buzz([60,40,60]);
+  await wait(3300);if(scene!=='arrivee')return;
+  for(const[l,t]of[[6,12],[30,24],[12,38],[34,52],[4,64],[24,30]]){const d=document.createElement('div');d.className='win';d.style.cssText=`left:${l}%;top:${t}%`;d.innerHTML='<div class="tb"><span>erreur.exe</span></div><div class="body">Mauvais avion.</div>';$('errs').append(d);buzz(30);await wait(260);if(scene!=='arrivee')return}
+  await wait(700);if(scene!=='arrivee')return;$('errs').innerHTML='';
+  $('a-title').textContent='Ah non, pardon';$('a-text').textContent='Mauvais avion.';
+  await wait(1500);$('a-text').textContent='Mauvais avion. Ce n\'est pas Barcelone. Mais merci pour les tapas.';$('a-go').hidden=false;
+};
+
+/* 4. labyrinthe */
+starters.labyrinthe=()=>{
+  const C=9,R=10,c=$('maze');c.style.aspectRatio=C+'/'+R;const [x,w]=fit(c),s=w/C;
+  const open=Array.from({length:C*R},()=>new Set()),ends=[0,C>>1,C-1],seen=new Set([C,...ends]),st=[C];
+  const near=i=>{const a=i%C,b=i/C|0,o=[];if(a)o.push(i-1);if(a<C-1)o.push(i+1);if(b)o.push(i-C);if(b<R-1)o.push(i+C);return o};
+  const link=(a,b)=>{open[a].add(b);open[b].add(a)};
+  while(st.length){const i=st[st.length-1],o=near(i).filter(k=>!seen.has(k));if(!o.length){st.pop();continue}const k=o[Math.random()*o.length|0];link(i,k);seen.add(k);st.push(k)}
+  for(let k=0;k<14;k++){const i=Math.random()*C*R|0,o=near(i).filter(k=>!ends.includes(k));if(!ends.includes(i))link(i,o[Math.random()*o.length|0])}
+  ends.forEach(e=>link(e,e+C)); // une sortie ne bloque jamais l'accès à une autre
+  const start=(R-1)*C+(C>>1),exits={0:'A',[C>>1]:'B',[C-1]:'C'};let cur=start,path=[start],old=[],first=null,lock=false;
+  const P=i=>[(i%C+.5)*s,((i/C|0)+.5)*s];
+  const trace=(p,col)=>{x.strokeStyle=col;x.lineWidth=s*.26;x.lineJoin=x.lineCap='round';x.beginPath();p.forEach((i,k)=>k?x.lineTo(...P(i)):x.moveTo(...P(i)));x.stroke()};
+  function draw(){x.fillStyle='#fffafd';x.fillRect(0,0,w,s*R);
+    for(const e in exits){const[a,b]=P(+e);x.fillStyle=exits[e]===first?'#d9c8d4':'#8d62d9';x.beginPath();x.arc(a,b,s*.36,0,7);x.fill();x.fillStyle='#fff';x.font=`400 ${s*.46}px "Bagel Fat One",sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(exits[e],a,b+1)}
+    if(old.length)trace(old,'#e6d9ff');if(path.length>1)trace(path,'#ff9bd2');
+    x.strokeStyle='#43173a';x.lineWidth=5;x.lineCap='round';x.beginPath();
+    for(let i=0;i<C*R;i++){const a=i%C*s,b=(i/C|0)*s;if(i%C<C-1&&!open[i].has(i+1)){x.moveTo(a+s,b);x.lineTo(a+s,b+s)}if(i+C<C*R&&!open[i].has(i+C)){x.moveTo(a,b+s);x.lineTo(a+s,b+s)}}
+    x.rect(2,2,w-4,s*R-4);x.stroke();
+    const[a,b]=P(cur);x.save();x.translate(a,b);x.scale(s/24,s/24);const H=new Path2D('M0 9C-7 3-9 0-9-3c0-6 7-7 9-2 2-5 9-4 9 2 0 3-2 6-9 12z');x.fillStyle='#f0439f';x.lineWidth=3;x.lineJoin='round';x.stroke(H);x.fill(H);x.restore()}
+  function step(to){const k=path.indexOf(to);if(k>=0)path.length=k+1;else path.push(to);cur=to;
+    if(exits[to]&&exits[to]!==first){lock=true;buzz(50);
+      if(!first){first=exits[to];$('l-msg').textContent=`Sortie ${first}. Bien joué. Mais est-ce que c'était la bonne ? Essaies-en une autre, pour voir.`;$('l-go').textContent='Essayer une autre sortie';$('l-go').onclick=()=>{old=path;path=[start];cur=start;lock=false;$('l-go').hidden=true;$('l-msg').textContent='';draw();scrollTo(0,0)}}
+      else{$('l-msg').textContent=`Sortie ${exits[to]}… et c'est exactement le même endroit que la ${first}. Bizarre. On dirait que tous les chemins mènent ici.`;$('l-go').textContent='Ici, c\'est où ?';$('l-go').onclick=()=>show('final')}
+      $('l-go').hidden=false;$('l-go').scrollIntoView({behavior:'smooth',block:'end'})}}
+  const route=to=>{const q=[[cur]],v=new Set([cur]);while(q.length){const p=q.shift(),l=p[p.length-1];if(l===to)return p.slice(1);if(p.length>4)continue;for(const k of open[l])if(!v.has(k)){v.add(k);q.push([...p,k])}}return[]};
+  let down=false;
+  const mv=e=>{if(!down||lock)return;const r=c.getBoundingClientRect(),a=Math.floor((e.clientX-r.left)/s),b=Math.floor((e.clientY-r.top)/s);if(a<0||b<0||a>=C||b>=R)return;const to=b*C+a;if(to!==cur){for(const k of route(to)){step(k);if(lock)break}draw()}};
+  c.onpointerdown=e=>{down=true;try{c.setPointerCapture(e.pointerId)}catch{}mv(e)};c.onpointermove=mv;c.onpointerup=c.onpointercancel=()=>{down=false};
+  $('l-go').hidden=true;$('l-msg').textContent='';draw();document.fonts&&document.fonts.ready.then(()=>scene==='labyrinthe'&&draw());
+  window.__maze={open,start,P,C};
+};
+
+/* final */
+starters.final=async()=>{
+  $('f-load').style.display='grid';$('f-card').hidden=true;$('word').classList.remove('rev');$('word').querySelectorAll('b').forEach(b=>b.style.transform='');
+  for(const i of ['f-again','f-dates'])$(i).hidden=true;$('f-end').textContent='';$('f-title').textContent='Gratte ta carte d\'embarquement';
+  for(const[p,m,d]of[[28,'Chargement des valises…',2400],[71,'Tu mets tout ton maquillage dans mon sac…',3000],[99,'Je vais encore te faire patienter un moment, juste pour le kiff.',3000],[12,'Je vais encore te faire patienter un moment, juste pour le kiff.',2600],[100,'Je vais encore te faire patienter un moment, juste pour le kiff.',1500]]){$('f-bar').style.width=p+'%';$('f-msg').textContent=m;await wait(d);if(scene!=='final')return}
+  $('f-load').style.display='none';$('f-card').hidden=false;
+  const c=$('scr');c.style.opacity=1;c.style.pointerEvents='';const[x,w,h]=fit(c);x.globalCompositeOperation='source-over';x.fillStyle='#cdb5f7';x.fillRect(0,0,w,h);x.fillStyle='#43173a';x.font='400 28px "Bagel Fat One",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('Gratte ici',w/2,h/2);
+  x.globalCompositeOperation='destination-out';x.lineWidth=44;x.lineCap='round';
+  let l=null,done=false;const cells=new Set();
+  const pt=e=>{const r=c.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+  const rub=e=>{if(!l||done)return;const p=pt(e);x.beginPath();x.moveTo(...l);x.lineTo(p[0]+.1,p[1]);x.stroke();const n=Math.ceil(Math.hypot(p[0]-l[0],p[1]-l[1])/12)||1;
+    for(let i=0;i<=n;i++){const X=l[0]+(p[0]-l[0])*i/n,Y=l[1]+(p[1]-l[1])*i/n;for(let a=0;a<12;a++)for(let b=0;b<6;b++)if(Math.hypot((a+.5)*w/12-X,(b+.5)*h/6-Y)<24)cells.add(a*6+b)}
+    l=p;if(cells.size>40){done=true;reveal()}};
+  c.onpointerdown=e=>{l=pt(e);try{c.setPointerCapture(e.pointerId)}catch{}rub(e)};c.onpointermove=rub;c.onpointerup=c.onpointercancel=()=>{l=null};
+  async function reveal(){c.style.opacity=0;c.style.pointerEvents='none';$('f-title').textContent='Amor ?';$('f-end').textContent='De l\'espagnol. Donc c\'était bien Barcelone ?';
+    await wait(3000);$('f-end').textContent='Attends. C\'est peut-être à l\'envers.';await wait(1500);
+    const bs=[...$('word').querySelectorAll('b')],xs=bs.map(b=>b.offsetLeft);bs.forEach((b,i)=>b.style.transform=`translateX(${xs[3-i]-xs[i]}px)`);$('word').classList.add('rev');
+    await wait(1500);confetti();buzz([80,50,80,50,200]);$('plane').classList.remove('fly');void $('plane').getBoundingClientRect();$('plane').classList.add('fly');
+    $('f-title').textContent=`${K} t'emmène à Rome !`;$('f-end').textContent='Tous les chemins y menaient. '+CONFIG.message;
+    if(CONFIG.dates){$('f-dates').textContent=CONFIG.dates;$('f-dates').hidden=false}
+    store.set(null);await wait(4000);$('f-again').hidden=false}
+};
+$('f-again').onclick=()=>show('accueil');
+
+const ask=new URLSearchParams(location.search).get('etape')||store.get();
+show(['matcha','quiz','vol','labyrinthe','final'].includes(ask)?ask:'accueil');
+</script>
+</body>
+</html>
