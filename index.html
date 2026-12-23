@@ -58,7 +58,7 @@ button:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
 /* matcha */
 #bowl{touch-action:none;width:min(100%,38dvh);aspect-ratio:1;margin:auto;position:relative}
 #bowl svg{width:100%;height:100%;display:block;overflow:visible}
-.gauge{height:20px;border:2px solid var(--ink);background:linear-gradient(90deg,#ffe066 0 25%,var(--lime) 25% 75%,var(--hot) 75%);position:relative}
+.gauge{height:20px;border:2px solid var(--ink);background:linear-gradient(90deg,#ffe066 12%,var(--lime) 34% 66%,var(--hot) 88%);position:relative}
 .gauge i{position:absolute;top:-8px;width:10px;height:32px;margin-left:-5px;background:var(--paper);border:2px solid var(--ink)}
 .labels{display:flex;justify-content:space-between;font-size:14px;margin-top:10px}
 /* quiz */
@@ -183,25 +183,26 @@ function confetti(){
 
 /* 1. matcha */
 starters.matcha=()=>{
-  let ang=null,turn=0,speed=0,foam=0,down=false,last=performance.now(),played=0,state='',done=false;
+  let ang=null,turn=0,speed=0,foam=0,down=false,last=performance.now(),played=0,state='',next='',held=0,shown=1,wx=0,wy=0,gx=0,gy=0,done=false;
   const b=$('bowl');
   const pos=e=>{const r=b.getBoundingClientRect();let x=(e.clientX-r.left)/r.width*300-150,y=(e.clientY-r.top)/r.height*300-150;const d=Math.hypot(x,y);
-    if(d>12){const a=Math.atan2(y,x);if(ang!==null){let k=a-ang;if(k>Math.PI)k-=2*Math.PI;if(k<-Math.PI)k+=2*Math.PI;turn+=Math.abs(k)}ang=a}
-    if(d>92){x*=92/d;y*=92/d}$('whisk').setAttribute('transform',`translate(${x+150} ${y+150}) rotate(${(ang||0)*57})`)};
+    if(d>28){const a=Math.atan2(y,x);if(ang!==null){let k=a-ang;if(k>Math.PI)k-=2*Math.PI;if(k<-Math.PI)k+=2*Math.PI;turn+=Math.abs(k)}ang=a}
+    if(d>92){x*=92/d;y*=92/d}gx=x;gy=y};
   b.onpointerdown=e=>{down=true;ang=null;try{b.setPointerCapture(e.pointerId)}catch{}pos(e)};
   b.onpointermove=e=>{if(down)pos(e)};b.onpointerup=b.onpointercancel=()=>{down=false};
   const say={slow:['Grumeaux détectés. Plus vite.','C\'est du matcha, pas une sieste.'],fast:['Ça déborde ! Doucement.','Il y en a sur le plafond.'],good:['Voilà, ce geste de professionnelle.','Continue, ça mousse.']};let line='';
   (function f(t){
     if(scene!=='matcha'||done)return;
     const dt=Math.min(.05,Math.max(.001,(t-last)/1000));last=t;
-    speed+=(turn/dt-speed)*Math.min(1,dt*5);turn=0;
-    const help=played>25?1.5:0,lo=4.5-help,hi=15+help*3;
+    speed+=(Math.min(turn/dt,60)-speed)*(1-Math.exp(-dt*2.2));turn=0; // inertie : l'aiguille glisse au lieu de sauter
+    const help=played>25?1.5:0,lo=3.5-help,hi=17+help*3;
     if(down){played+=dt;const s=speed<lo?'slow':speed>hi?'fast':'good';
-      if(s==='good')foam+=dt*13;else foam-=dt*(s==='fast'?7:2);
-      if(s!==state){state=s;line=say[s][Math.random()*2|0]}}
+      if(s==='good')foam+=dt*13;else foam-=dt*(s==='fast'?3:.8);
+      if(s!==next){next=s;held=0}held+=dt;if(next!==state&&held>.7){state=next;line=say[state][Math.random()*2|0]}}
     foam=Math.max(0,Math.min(100,foam));
     const p=speed<lo?speed/lo*25:speed<hi?25+(speed-lo)/(hi-lo)*50:Math.min(99,75+(speed-hi)/10*25);
-    $('needle').style.left=Math.max(1,p)+'%';$('foam').setAttribute('r',foam*1.28);$('lumps').style.opacity=1-foam/100;
+    shown+=(Math.max(2,Math.min(98,p))-shown)*(1-Math.exp(-dt*5));$('needle').style.left=shown+'%';
+    const e=1-Math.exp(-dt*16);wx+=(gx-wx)*e;wy+=(gy-wy)*e;$('whisk').setAttribute('transform',`translate(${wx+150} ${wy+150}) rotate(${(wx+wy)*.6})`);$('foam').setAttribute('r',foam*1.28);$('lumps').style.opacity=1-foam/100;
     $('m-msg').textContent=`Mousse : ${Math.round(foam)} %. ${line}`;
     if(foam>=100){done=true;buzz(80);confetti();setTimeout(()=>indice(1,'Matcha validé.',CONFIG.indice1,'Trop facile, la suite','quiz'),1100);return}
     requestAnimationFrame(f)})(last);
@@ -211,7 +212,7 @@ starters.matcha=()=>{
 const K=CONFIG.copain;
 const QUIZ=[
  {q:'Où a eu lieu notre premier rendez-vous ?',o:[['À la fête du vin','Non, par contre j\'ai encore mal au ventre...'],['À Berne, au musée Einstein','Super musée interactif... D\'ailleurs, c\'est quoi ton bodycount ?',1],['Au Maracana','Non, tu es hautaine, arrogante et malveillante...']]},
- {q:'Qui a craqué en premier ?',o:[[K,'Tu ne le reconnaîtras donc jamais ?'],['Moi','Enfin des aveux. C\'est enregistré.',1]]},
+ {q:'Qui a craqué en premier ?',o:[[K,'Tu ne le reconnaîtras donc jamais ?'],['Moi','AHHHH donc on est enfin tous les deux d\'accord !!!!',1]]},
  {q:'Quand tu dis que tu n\'as rien à te mettre, c\'est :',o:[['Vrai','C\'est trop vrai. Ton copain devrait trop te payer tous tes paniers Zalando !',1],['Faux','Tu te trahis toi-même, là. Réessaie.']]},
  {q:'Qui a toujours raison ?',flee:1,o:[[K,'Exact. Merci pour ton honnêteté spontanée.',1],['Moi','']]},
  {q:'Et d\'après toi, on part où ?',o:[['Barcelone','Intéressant…',1],['Barcelone','Intéressant…',1],['Barcelone, évidemment','Intéressant…',1],['Moutier','Audacieux. Mais non.']]}
