@@ -230,7 +230,7 @@ starters.quiz=()=>{let n=0;ask();
         b.onpointerdown=run;b.onclick=e=>{if(e.detail===0)run(e)};
       }else b.onclick=()=>{if(over)return;if(ok)win();else{b.classList.add('no');$('q-msg').textContent=rep}};
     });
-    $('q-go').onclick=()=>{if(++n<QUIZ.length)ask();else indice(2,'Quiz réussi. Enfin, presque honnêtement.',CONFIG.indice2,'Embarquer','vol')};
+    $('q-go').onclick=()=>{if(++n<QUIZ.length)ask();else indice(2,'Quiz réussi !!!',CONFIG.indice2,'Embarquer','vol')};
   }};
 
 /* 3. vol */
