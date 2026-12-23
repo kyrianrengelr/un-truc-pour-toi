@@ -3,7 +3,7 @@
 Petit site mobile offert par Kyrian à sa copine Nina pour lui annoncer un voyage à **Rome** (11 au 15 février). Elle connaît les dates, pas la destination, et elle est persuadée que c'est Barcelone. Elle l'ouvre sur son téléphone avec une puce NFC.
 
 ## Technique
-- Un seul fichier : `index.html` (HTML, CSS et JS). Pas de framework, pas de build, pas de dépendance hormis Google Fonts.
+- Un seul fichier : `index.html` (HTML, CSS et JS). Pas de framework, pas de build, aucune ressource externe (polices dans `fonts/`).
 - Hébergement : GitHub Pages, branche `main`, dossier racine. Pas de domaine personnalisé.
 - Textes personnalisables : objet `CONFIG` en haut du fichier. Questions : tableau `QUIZ`.
 - Tester une étape : `?etape=matcha`, `quiz`, `vol`, `labyrinthe` ou `final`.

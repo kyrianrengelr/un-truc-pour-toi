@@ -6,9 +6,6 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#ffd3ea">
 <title>Un truc pour toi</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=DM+Mono:wght@500&display=swap" rel="stylesheet">
 <script>
 /* ============ À PERSONNALISER ============ */
 const CONFIG = {
@@ -24,6 +21,8 @@ const CONFIG = {
 /* Pour tester une étape : ajoute ?etape=matcha, quiz, vol, labyrinthe ou final à l'adresse */
 </script>
 <style>
+@font-face{font-family:"Bagel Fat One";src:url(fonts/bagel.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"DM Mono";font-weight:500;src:url(fonts/dmmono.woff2) format("woff2");font-display:swap}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 :root{--ink:#43173a;--pink:#ff9bd2;--hot:#f0439f;--lilac:#cdb5f7;--butter:#fff0a3;--lime:#c4e58a;--paper:#fffafd;--bg:#ffd3ea}
 html,body{height:100%;overscroll-behavior:none}
@@ -31,7 +30,7 @@ body{font-family:"DM Mono",ui-monospace,Menlo,monospace;font-weight:500;font-siz
 .scene{display:none;min-height:100dvh;max-width:460px;margin:auto;padding:calc(18px + env(safe-area-inset-top)) 16px calc(68px + env(safe-area-inset-bottom));flex-direction:column;gap:18px}
 .scene.on{display:flex}
 .scene.on>.win{animation:pop .28s ease-out}
-@keyframes pop{from{opacity:0;transform:scale(.9)}}
+@keyframes pop{from{transform:scale(.94)}}
 .mid{justify-content:center}
 h1,h2{font-family:"Bagel Fat One","Arial Rounded MT Bold",system-ui,sans-serif;font-weight:400;line-height:1.06;text-wrap:balance}
 h2{font-size:clamp(28px,8.4vw,36px)}
@@ -95,7 +94,7 @@ button:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
 </style>
 </head>
 <body>
-<canvas id="fx" aria-hidden="true"></canvas>
+<canvas id="fx" aria-hidden="true" hidden></canvas>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <g id="heart" stroke="#43173a" stroke-width="3" stroke-linejoin="round"><path d="M30 54C10 38 4 29 4 19 4 10 11 5 18 5c5 0 10 3 12 8 2-5 7-8 12-8 7 0 14 5 14 14 0 10-6 19-26 35z" fill="#f0439f"/><path d="M13 18c0-3 2-5 5-5" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g>
 <g id="star"><path d="M30 3l8 17 19 3-14 13 4 19-17-9-17 9 4-19L3 23l19-3z" fill="#cdb5f7" stroke="#43173a" stroke-width="3" stroke-linejoin="round"/><path d="M24 25l4-8" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g>
@@ -176,12 +175,12 @@ for(const i of ['bowl','sky','maze','scr'])$(i).addEventListener('touchstart',e=
 /* confettis */
 function confetti(){
   if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
-  const [x,w,h]=fit($('fx')),cols=['#f0439f','#ff9bd2','#cdb5f7','#fff0a3','#c4e58a'],H=new Path2D('M0 9C-7 3-9 0-9-3c0-6 7-7 9-2 2-5 9-4 9 2 0 3-2 6-9 12z');
+  $('fx').hidden=false;const [x,w,h]=fit($('fx')),cols=['#f0439f','#ff9bd2','#cdb5f7','#fff0a3','#c4e58a'],H=new Path2D('M0 9C-7 3-9 0-9-3c0-6 7-7 9-2 2-5 9-4 9 2 0 3-2 6-9 12z');
   const ps=Array.from({length:110},()=>({x:Math.random()*w,y:-Math.random()*h*.6,v:170+Math.random()*220,s:6+Math.random()*7,a:Math.random()*6,c:cols[Math.random()*5|0]}));
   let t0=performance.now(),last=t0;
   (function f(t){const dt=Math.min(.05,Math.max(0,(t-last)/1000));last=t;x.clearRect(0,0,w,h);
     for(const p of ps){p.y+=p.v*dt;p.a+=4*dt;x.save();x.translate(p.x+Math.sin(p.a)*14,p.y);x.rotate(Math.sin(p.a)*.6);x.scale(p.s/9,p.s/9);x.fillStyle=p.c;x.fill(H);x.restore()}
-    if(t-t0<4500)requestAnimationFrame(f);else x.clearRect(0,0,w,h)})(t0);
+    if(t-t0<4500)requestAnimationFrame(f);else{x.clearRect(0,0,w,h);$('fx').hidden=true}})(t0);
 }
 
 /* 1. matcha */
