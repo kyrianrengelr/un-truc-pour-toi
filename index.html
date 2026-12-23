@@ -193,7 +193,7 @@ starters.matcha=()=>{
     if(d>92){x*=92/d;y*=92/d}gx=x;gy=y};
   b.onpointerdown=e=>{down=true;ang=null;try{b.setPointerCapture(e.pointerId)}catch{}pos(e)};
   b.onpointermove=e=>{if(down)pos(e)};b.onpointerup=b.onpointercancel=()=>{down=false};
-  const say={slow:['Grumeaux détectés. Plus vite.','C\'est du matcha, pas une sieste.'],fast:['Ça déborde ! Doucement.','Il y en a sur le plafond.'],good:['Voilà, ce geste de professionnelle.','Continue, ça mousse.']};let line='';
+  const say={slow:['Grumeaux détectés. Plus vite.','C\'est du matcha, pas une sieste.'],fast:['Ça déborde ! Doucement.','Il y en a sur le plafond.'],good:['Une vraie pro, tu pourrais trop travailler au OAK']};let line='';
   (function f(t){
     if(scene!=='matcha'||done)return;
     const dt=Math.min(.05,Math.max(.001,(t-last)/1000));last=t;
@@ -201,7 +201,7 @@ starters.matcha=()=>{
     const help=played>25?1.5:0,lo=3.5-help,hi=17+help*3;
     if(down){played+=dt;const s=speed<lo?'slow':speed>hi?'fast':'good';
       if(s==='good')foam+=dt*13;else foam-=dt*(s==='fast'?3:.8);
-      if(s!==next){next=s;held=0}held+=dt;if(next!==state&&held>.7){state=next;line=say[state][Math.random()*2|0]}}
+      if(s!==next){next=s;held=0}held+=dt;if(next!==state&&held>.7){state=next;line=say[state][Math.random()*say[state].length|0]}}
     foam=Math.max(0,Math.min(100,foam));
     const p=speed<lo?speed/lo*25:speed<hi?25+(speed-lo)/(hi-lo)*50:Math.min(99,75+(speed-hi)/10*25);
     shown+=(Math.max(2,Math.min(98,p))-shown)*(1-Math.exp(-dt*5));$('needle').style.left=shown+'%';
