@@ -17,7 +17,7 @@ const CONFIG = {
   photo: "",             // ex. "nous.jpg" : votre photo sur l'accueil (vide = dessin)
   copain: "Kyrian",
   dates: "",             // ex. "Du 12 au 15 février 2027" (vide = ligne masquée)
-  message: "Prépare ta valise. Et oui, on t'achètera des habits là-bas.",
+  message: "Prépare ta valise. Et oui, on t'achètera des habits là-bas, et on ira aussi voir un match !!!!!",
   indice1: "Là-bas, il y a des scooters. Beaucoup de scooters.",
   indice2: "On va manger trop, et beaucoup trop tard."
 };
@@ -168,7 +168,10 @@ function show(name){
 document.querySelectorAll('[data-to]').forEach(b=>b.onclick=()=>show(b.dataset.to));
 $('hello').textContent=CONFIG.accueil;
 function indice(n,title,text,btn,next){$('i-title').textContent=title;$('i-num').textContent='Indice '+n;$('i-text').textContent=text;$('i-go').textContent=btn;$('i-go').onclick=()=>show(next);store.set(next);show('indice')}
-function fit(c){const r=c.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);c.width=r.width*d;c.height=r.height*d;const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return[x,r.width,r.height]}
+function fit(c){const W=c.clientWidth,H=c.clientHeight,d=Math.min(devicePixelRatio||1,2);c.width=W*d;c.height=H*d;/* clientWidth ignore l'animation d'ouverture, contrairement à getBoundingClientRect */const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return[x,W,H]}
+
+/* sur iPhone, empêche la page de défiler ou de zoomer pendant un jeu */
+for(const i of ['bowl','sky','maze','scr'])$(i).addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
 
 /* confettis */
 function confetti(){
@@ -295,10 +298,17 @@ starters.labyrinthe=()=>{
       setTimeout(()=>{if(scene!=='labyrinthe')return;
         if(!again)popup('sortie_'+here.toLowerCase()+'.exe',`Sortie ${here}. Bien joué ! Mais est-ce que c'était la bonne ? Essaies-en une autre, pour voir.`,'Essayer une autre sortie',()=>{old=path;path=[start];cur=start;lock=false;down=false;draw()});
         else popup('sortie_'+here.toLowerCase()+'.exe',`Sortie ${here}… et c'est exactement le même endroit que la ${was}. Bizarre. On dirait que tous les chemins mènent ici.`,'Ici, c\'est où ?',()=>show('final'))},450)}}
-  const route=to=>{const q=[[cur]],v=new Set([cur]);while(q.length){const p=q.shift(),l=p[p.length-1];if(l===to)return p.slice(1);if(p.length>4)continue;for(const k of open[l])if(!v.has(k)){v.add(k);q.push([...p,k])}}return[]};
-  let down=false;
-  const mv=e=>{if(!down||lock)return;const r=c.getBoundingClientRect(),a=Math.floor((e.clientX-r.left)/s),b=Math.floor((e.clientY-r.top)/s);if(a<0||b<0||a>=C||b>=R)return;const to=b*C+a;if(to!==cur){for(const k of route(to)){step(k);if(lock)break}draw()}};
-  c.onpointerdown=e=>{down=true;try{c.setPointerCapture(e.pointerId)}catch{}mv(e)};c.onpointermove=mv;c.onpointerup=c.onpointercancel=()=>{down=false};
+  /* Le cœur va vers la case accessible la plus proche du doigt, un pas à la fois :
+     pas besoin de rester dans le couloir ni de partir pile du cœur. */
+  let down=false,fx=0,fy=0,lastStep=0;
+  const far=i=>{const[a,b]=P(i);return Math.hypot(a-fx,b-fy)};
+  const nextCell=()=>{let best=null,bd=far(cur)-s*.15;const q=[[cur]],v=new Set([cur]);
+    while(q.length){const p=q.shift(),l=p[p.length-1],d=far(l)+(p.length-1)*.01;if(p.length>1&&d<bd){bd=d;best=p}if(p.length>8)continue;for(const k of open[l])if(!v.has(k)){v.add(k);q.push([...p,k])}}
+    return best&&best[1]};
+  const follow=t=>{if(!down||lock||scene!=='labyrinthe')return;if(t-lastStep>28){const k=nextCell();if(k!=null){step(k);draw();lastStep=t}}requestAnimationFrame(follow)};
+  const at=e=>{const r=c.getBoundingClientRect();fx=e.clientX-r.left;fy=e.clientY-r.top};
+  c.onpointerdown=e=>{at(e);try{c.setPointerCapture(e.pointerId)}catch{}if(!down){down=true;requestAnimationFrame(follow)}};
+  c.onpointermove=e=>{if(down)at(e)};c.onpointerup=c.onpointercancel=()=>{down=false};
   draw();document.fonts&&document.fonts.ready.then(()=>scene==='labyrinthe'&&draw());
   window.__maze={open,start,P,C};
 };
