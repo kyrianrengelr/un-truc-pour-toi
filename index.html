@@ -307,7 +307,7 @@ starters.labyrinthe=()=>{
 starters.final=async()=>{
   $('f-load').style.display='grid';$('f-card').hidden=true;$('word').classList.remove('rev');$('word').querySelectorAll('b').forEach(b=>b.style.transform='');
   for(const i of ['f-again','f-dates'])$(i).hidden=true;$('f-end').textContent='';$('f-title').textContent='Gratte ta carte d\'embarquement';
-  for(const[p,m,d]of[[28,'Chargement des valises…',2400],[71,'Tu mets tout ton maquillage dans mon sac…',3000],[99,'Je vais encore te faire patienter un moment, juste pour le kiff.',3000],[12,'Je vais encore te faire patienter un moment, juste pour le kiff.',2600],[100,'Je vais encore te faire patienter un moment, juste pour le kiff.',1500]]){$('f-bar').style.width=p+'%';$('f-msg').textContent=m;await wait(d);if(scene!=='final')return}
+  for(const[p,m,d]of[[28,'Chargement des valises…',2400],[71,'On met tout ton maquillage…',3000],[99,'Je vais encore te faire patienter un moment, juste pour le kiff.',3000],[12,'Je vais encore te faire patienter un moment, juste pour le kiff.',2600],[100,'Je vais encore te faire patienter un moment, juste pour le kiff.',1500]]){$('f-bar').style.width=p+'%';$('f-msg').textContent=m;await wait(d);if(scene!=='final')return}
   $('f-load').style.display='none';$('f-card').hidden=false;
   const c=$('scr');c.style.opacity=1;c.style.pointerEvents='';const[x,w,h]=fit(c);x.globalCompositeOperation='source-over';x.fillStyle='#cdb5f7';x.fillRect(0,0,w,h);x.fillStyle='#43173a';x.font='400 28px "Bagel Fat One",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('Gratte ici',w/2,h/2);
   x.globalCompositeOperation='destination-out';x.lineWidth=44;x.lineCap='round';
